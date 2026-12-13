@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقطع تعريفي تجريبي للمركز</title>
+<meta name="claude:search" content="مقطع تعريفي متحرك تجريبي من ستة مشاهد بنسبة 16:9، يعرض مواضع شعارين وصور قابلة للاستبدال برفع ملف أو سحبه. فيه تشغيل وإيقاف وتنقل بين المشاهد. تصميم أخضر وذهبي بخط عربي، على طريقة لوحة قصة مصورة أو عرض افتتاحي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a 16:9 stage with absolutely-placed scenes, a control bar beneath, and a scene strip for jumping. */
+:root{
+  --green:#0c4b3c;
+  --green-deep:#07322a;
+  --gold:#c19a4b;
+  --ivory:#f6f1e4;
+  --ink:#16201c;
+  --slot:rgba(246,241,228,.10);
+  --f-display:'Reem Kufi','Tajawal',serif;
+  --f-body:'Tajawal','Segoe UI',Tahoma,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0b1512;color:var(--ivory);font-family:var(--f-body);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;overflow-y:auto}
+h1,h2,h3,p{margin:0}
+.note{max-width:1100px;width:100%;font-size:14px;line-height:1.7;color:#cfc8b4;text-wrap:balance}
+.note b{color:var(--gold)}
+
+/* Stage */
+.stage{position:relative;width:min(100%,1100px);aspect-ratio:16/9;background:var(--green-deep);border-radius:10px;overflow:hidden;container-type:inline-size;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 80% 10%,#10604d 0%,transparent 55%),
+  linear-gradient(160deg,var(--green) 0%,var(--green-deep) 100%)}
+.pattern{position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 4l9 21 21-9-9 21 21 9-21 9 9 21-21-9-9 21-9-21-21 9 9-21-21-9 21-9-9-21 21 9z' fill='none' stroke='%23c19a4b' stroke-width='1.2'/%3E%3C/svg%3E")}
+.scene{position:absolute;inset:0;padding:5cqw 6cqw;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2.2cqw;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
+.scene.on{opacity:1;visibility:visible}
+.scene .rise{opacity:0;transform:translateY(2cqw);transition:opacity .9s ease,transform .9s ease}
+.scene.on .rise{opacity:1;transform:none}
+.scene.on .rise:nth-child(2){transition-delay:.25s}
+.scene.on .rise:nth-child(3){transition-delay:.5s}
+.scene.on .rise:nth-child(4){transition-delay:.75s}
+.scene.static .rise,.paused-rest .rise{opacity:1;transform:none}
+
+h2.t{font-family:var(--f-display);font-weight:700;font-size:5cqw;line-height:1.35;color:var(--ivory);text-wrap:balance}
+h2.t.sm{font-size:3.6cqw}
+.sub{font-size:2cqw;line-height:1.7;color:#e3dcc5;max-width:70cqw;text-wrap:balance}
+.es{font-size:1.6cqw;letter-spacing:.04em;color:var(--gold);direction:ltr}
+.rule{width:12cqw;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.tag{position:absolute;top:2.2cqw;inset-inline-start:2.6cqw;font-size:1.25cqw;color:var(--gold);letter-spacing:.05em;border:1px solid rgba(193,154,75,.5);padding:.3cqw 1cqw;border-radius:99px}
+
+/* Image slots */
+.slot{position:relative;border:2px dashed rgba(193,154,75,.75);background:var(--slot);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:background .2s,border-color .2s}
+.slot:hover,.slot.drag{background:rgba(193,154,75,.2);border-color:var(--gold)}
+.slot:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+.slot .lbl{display:flex;flex-direction:column;gap:.5cqw;align-items:center;font-size:1.45cqw;line-height:1.5;color:#e8dfc4;padding:1cqw;pointer-events:none}
+.slot .lbl b{font-family:var(--f-display);font-size:1.7cqw;color:var(--gold)}
+.slot .lbl i{font-style:normal;opacity:.75;font-size:1.2cqw}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.filled{border-style:solid;border-width:1px}
+.slot.filled .lbl{display:none}
+.slot .clr{position:absolute;top:.6cqw;inset-inline-end:.6cqw;z-index:2;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:99px;font:inherit;font-size:1.2cqw;padding:.3cqw .9cqw;cursor:pointer;display:none}
+.slot.filled:hover .clr,.slot.filled:focus-within .clr{display:block}
+.slot.logo{width:17cqw;height:17cqw;border-radius:50%}
+.slot.logo:not(.ico) .lbl{position:absolute;inset:0;justify-content:center;background:rgba(7,50,42,.88);opacity:0;transition:opacity .2s}
+.slot.logo:not(.ico):hover .lbl,.slot.logo:not(.ico):focus-visible .lbl{opacity:1}
+.slot.logo.filled img{object-fit:contain;padding:1cqw}
+.slot.wide{width:100%;height:100%}
+.slot input{display:none}
+
+/* Draft emblem inside logo slots */
+.emblem{width:62%;height:62%;pointer-events:none}
+.slot.filled .emblem{display:none}
+
+/* Scene specifics */
+.logos{display:flex;align-items:flex-start;justify-content:center;gap:9cqw}
+.logo-col{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;width:28cqw}
+.logo-col .cap{font-family:var(--f-display);font-size:1.9cqw;line-height:1.5;color:var(--ivory);text-wrap:balance}
+.logo-col .cap small{display:block;font-family:var(--f-body);font-size:1.35cqw;color:var(--gold);direction:ltr}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:4cqw;width:100%;height:100%;align-items:center}
+.split .txt{display:flex;flex-direction:column;gap:2cqw;text-align:right;align-items:flex-start}
+.split .slot{height:34cqw;max-height:100%}
+.gallery{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:1.6cqw;width:100%;height:30cqw}
+.gallery .slot:first-child{grid-row:1/3}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;width:100%}
+.pillar{border:1px solid rgba(193,154,75,.5);border-radius:8px;padding:2cqw 1.6cqw;background:rgba(0,0,0,.18);display:flex;flex-direction:column;gap:1cqw;align-items:center}
+.pillar .ico{width:7cqw;height:7cqw}
+.pillar h3{font-family:var(--f-display);font-size:2.3cqw;color:var(--gold)}
+.pillar p{font-size:1.6cqw;line-height:1.7;color:#e3dcc5}
+.hours{direction:ltr;font-size:1.7cqw;color:#e3dcc5;display:flex;gap:3cqw;flex-wrap:wrap;justify-content:center}
+
+/* Controls */
+.bar{width:min(100%,1100px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{background:var(--gold);color:var(--green-deep);border:0;border-radius:99px;font:700 15px var(--f-body);padding:9px 20px;cursor:pointer;min-width:92px}
+.btn.ghost{background:transparent;color:var(--ivory);border:1px solid rgba(246,241,228,.35);min-width:0;padding:9px 14px}
+.btn:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.prog{flex:1;min-width:140px;height:6px;background:rgba(246,241,228,.18);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold)}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:#cfc8b4;direction:ltr}
+.strip{width:min(100%,1100px);display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.chip{background:rgba(246,241,228,.07);border:1px solid rgba(246,241,228,.18);color:var(--ivory);border-radius:8px;padding:8px 6px;font:500 13px/1.4 var(--f-body);cursor:pointer;text-wrap:balance}
+.chip[aria-current="true"]{border-color:var(--gold);background:rgba(193,154,75,.2)}
+.chip:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.chip span{display:block;color:var(--gold);font-size:11px;direction:ltr}
+.legend{width:min(100%,1100px);font-size:13px;color:#cfc8b4;display:flex;gap:18px;flex-wrap:wrap}
+.legend em{font-style:normal;color:var(--gold)}
+@media(max-width:620px){.strip{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.scene,.scene .rise{transition:none}}
+</style>
+</head>
+<body>
+
+<p class="note"><b>مقطع تجريبي.</b> هذا نموذج أولي لشكل المقطع وتتابع مشاهده. كل إطار منقّط بالذهبي موضعٌ لصورة: انقر عليه أو أفلت ملفًا فوقه ليظهر مكان الصورة، ثم انقر «إزالة» لإرجاع الموضع. الشعاران المرسومان هنا تصميمان مبدئيان لتصوّر المساحة والتركيب فقط، وليسا الشعارين الرسميين. استبدلهما بالنسختين الرسميتين من الجهتين.</p>
+
+<div class="stage" id="stage" aria-live="polite">
+  <div class="bg"></div><div class="pattern"></div>
+
+  <!-- 1. Opening: two logos -->
+  <section class="scene" data-title="الافتتاح" data-dur="6">
+    <span class="tag">المشهد ١ · شعاران</span>
+    <div class="logos rise">
+      <div class="logo-col">
+        <label class="slot logo" tabindex="0" data-name="شعار الوزارة" data-hint="PNG شفاف، مربع 1000×1000">
+          <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#c19a4b" stroke-width="2.2" stroke-linecap="round"><path d="M50 12v34"/><path d="M50 30c-9-2-15-9-16-17M50 30c9-2 15-9 16-17M50 40c-12-1-20-8-22-19M50 40c12-1 20-8 22-19"/><path d="M26 66c14 14 34 14 48 0"/><path d="M30 76c11 9 29 9 40 0"/><path d="M34 56l16 9 16-9"/></g></svg>
+          <span class="lbl"><b>شعار الوزارة</b>موضع الشعار الرسمي<i>PNG شفاف، 1000×1000</i></span>
+          <input type="file" accept="image/*">
+        </label>
+        <div class="cap">وزارة الشؤون الإسلامية والدعوة والإرشاد<small>Ministerio de Asuntos Islámicos, Dawa y Orientación</small></div>
+      </div>
+      <div class="logo-col">
+        <label class="slot logo" tabindex="0" data-name="شعار المركز" data-hint="PNG شفاف، مربع 1000×1000">
+          <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#c19a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8l7 16 17-7-7 17 16 7-16 7 7 17-17-7-7 16-7-16-17 7 7-17-16-7 16-7-7-17 17 7z" opacity=".55"/><path d="M62 38a14 14 0 1 0 0 24 11 11 0 0 1 0-24z"/><path d="M33 80h34M38 80V70M62 80V70"/></g></svg>
+          <span class="lbl"><b>شعار المركز</b>موضع الشعار الرسمي<i>PNG شفاف، 1000×1000</i></span>
+          <input type="file" accept="image/*">
+        </label>
+        <div class="cap">مركز خادم الحرمين الشريفين الملك فهد الثقافي الإسلامي<small>Centro Cultural Islámico Custodio de las Dos Sagradas Mezquitas Rey Fahd</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Title -->
+  <section class="scene" data-title="العنوان" data-dur="6">
+    <span class="tag">المشهد ٢ · عنوان</span>
+    <div class="es rise">BUENOS AIRES · ARGENTINA</div>
+    <h2 class="t rise">مركز خادم الحرمين الشريفين<br>الملك فهد الثقافي الإسلامي</h2>
+    <div class="rule rise"></div>
+    <p class="sub rise">جمهورية الأرجنتين · بوينس آيرس<br><span style="opacity:.7">نص فرعي تجريبي يُستبدل بالعبارة المعتمدة</span></p>
+  </section>
+
+  <!-- 3. Message + image -->
+  <section class="scene" data-title="الرسالة" data-dur="7">
+    <span class="tag">المشهد ٣ · نص وصورة</span>
+    <div class="split">
+      <div class="txt">
+        <h2 class="t sm rise">رسالة المركز</h2>
+        <div class="rule rise" style="margin:0"></div>
+        <p class="sub rise" style="margin:0">نص تجريبي: يُكتب هنا تعريف موجز بالمركز ورسالته وخدماته للمجتمع، بجملتين أو ثلاث. يستبدل بالنص المعتمد قبل الإنتاج النهائي.</p>
+      </div>
+      <label class="slot rise" tabindex="0" data-name="صورة المبنى" data-hint="أفقية 4:3 أو أكبر">
+        <span class="lbl"><b>صورة المبنى</b>واجهة المركز<i>أفقية 4:3 أو أكبر</i></span>
+        <input type="file" accept="image/*">
+      </label>
+    </div>
+  </section>
+
+  <!-- 4. Gallery -->
+  <section class="scene" data-title="المعرض" data-dur="7">
+    <span class="tag">المشهد ٤ · ثلاث صور</span>
+    <h2 class="t sm rise">من أنشطة المركز</h2>
+    <div class="gallery rise">
+      <label class="slot" tabindex="0" data-name="صورة رئيسية" data-hint="أفقية 16:9">
+        <span class="lbl"><b>صورة رئيسية</b>فعالية أو محاضرة<i>أفقية 16:9</i></span><input type="file" accept="image/*">
+      </label>
+      <label class="slot" tabindex="0" data-name="صورة ثانية" data-hint="أفقية 16:9">
+        <span class="lbl"><b>صورة ثانية</b>المكتبة أو القاعة</span><input type="file" accept="image/*">
+      </label>
+      <label class="slot" tabindex="0" data-name="صورة ثالثة" data-hint="أفقية 16:9">
+        <span class="lbl"><b>صورة ثالثة</b>دورة أو لقاء</span><input type="file" accept="image/*">
+      </label>
+    </div>
+  </section>
+
+  <!-- 5. Pillars -->
+  <section class="scene" data-title="المجالات" data-dur="7">
+    <span class="tag">المشهد ٥ · ثلاث أيقونات</span>
+    <h2 class="t sm rise">مجالات العمل</h2>
+    <div class="pillars rise">
+      <div class="pillar">
+        <label class="slot logo ico" style="width:7cqw;height:7cqw" tabindex="0" data-name="أيقونة ١" data-hint="أيقونة مربعة"><span class="lbl" style="padding:0"><b style="font-size:1.3cqw">أيقونة</b></span><input type="file" accept="image/*"></label>
+        <h3>التعريف بالإسلام</h3><p>نص تجريبي قصير يصف هذا المجال.</p>
+      </div>
+      <div class="pillar">
+        <label class="slot logo ico" style="width:7cqw;height:7cqw" tabindex="0" data-name="أيقونة ٢" data-hint="أيقونة مربعة"><span class="lbl" style="padding:0"><b style="font-size:1.3cqw">أيقونة</b></span><input type="file" accept="image/*"></label>
+        <h3>الثقافة والتعليم</h3><p>نص تجريبي قصير يصف هذا المجال.</p>
+      </div>
+      <div class="pillar">
+        <label class="slot logo ico" style="width:7cqw;height:7cqw" tabindex="0" data-name="أيقونة ٣" data-hint="أيقونة مربعة"><span class="lbl" style="padding:0"><b style="font-size:1.3cqw">أيقونة</b></span><input type="file" accept="image/*"></label>
+        <h3>خدمة المجتمع</h3><p>نص تجريبي قصير يصف هذا المجال.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Closing -->
+  <section class="scene" data-title="الختام" data-dur="6">
+    <span class="tag">المشهد ٦ · ختام</span>
+    <h2 class="t rise">أهلًا بكم</h2>
+    <div class="rule rise"></div>
+    <p class="sub rise">Bienvenidos al Centro Cultural Islámico Rey Fahd</p>
+    <div class="hours rise"><span>عنوان المركز: [يُضاف]</span><span>الهاتف: [يُضاف]</span><span>الموقع: [يُضاف]</span></div>
+  </section>
+</div>
+
+<div class="bar">
+  <button class="btn" id="play" type="button">تشغيل</button>
+  <button class="btn ghost" id="prev" type="button" aria-label="المشهد السابق">السابق</button>
+  <button class="btn ghost" id="next" type="button" aria-label="المشهد التالي">التالي</button>
+  <div class="prog" aria-hidden="true"><i id="fill"></i></div>
+  <span class="time" id="time">0:00 / 0:00</span>
+</div>
+<div class="strip" id="strip"></div>
+<div class="legend"><span>المساحة: <em>ستة مشاهد</em> بنسبة 16:9</span><span>أسهم لوحة المفاتيح: تنقّل · المسافة: تشغيل/إيقاف</span></div>
+
+<script>
+(function(){
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var durs=scenes.map(function(s){return +s.dataset.dur});
+  var total=durs.reduce(function(a,b){return a+b},0);
+  var cur=0, playing=false, t0=0, elapsed=0, raf=0;
+  var strip=document.getElementById('strip'), fill=document.getElementById('fill'),
+      timeEl=document.getElementById('time'), playBtn=document.getElementById('play');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  var starts=[];durs.reduce(function(a,d,i){starts[i]=a;return a+d},0);
+
+  scenes.forEach(function(s,i){
+    var b=document.createElement('button');b.type='button';b.className='chip';
+    b.innerHTML=(i+1)+'. '+s.dataset.title+'<span>'+fmt(starts[i])+'</span>';
+    b.onclick=function(){go(i,true)};strip.appendChild(b);
+  });
+  var chips=[].slice.call(strip.children);
+
+  function show(i){
+    cur=i;
+    scenes.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    chips.forEach(function(c,k){c.setAttribute('aria-current',k===i)});
+  }
+  function go(i,seek){
+    i=(i+scenes.length)%scenes.length;
+    show(i);
+    if(seek||!playing){elapsed=starts[i];t0=performance.now();}
+    paint();
+  }
+  function paint(){
+    fill.style.width=(elapsed/total*100)+'%';
+    timeEl.textContent=fmt(elapsed)+' / '+fmt(total);
+  }
+  function tick(now){
+    if(!playing)return;
+    elapsed+=(now-t0)/1000;t0=now;
+    if(elapsed>=total){elapsed=0;}
+    var i=0;while(i<scenes.length-1&&elapsed>=starts[i+1])i++;
+    if(i!==cur)show(i);
+    paint();raf=requestAnimationFrame(tick);
+  }
+  function setPlay(p){
+    playing=p;playBtn.textContent=p?'إيقاف':'تشغيل';
+    if(p){t0=performance.now();raf=requestAnimationFrame(tick)}else cancelAnimationFrame(raf);
+  }
+  playBtn.onclick=function(){setPlay(!playing)};
+  document.getElementById('next').onclick=function(){go(cur+1,true)};
+  document.getElementById('prev').onclick=function(){go(cur-1,true)};
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('.slot')&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.target.closest('.slot').querySelector('input').click();return}
+    if(e.key==='ArrowLeft')go(cur+1,true);          // RTL: left = forward
+    else if(e.key==='ArrowRight')go(cur-1,true);
+    else if(e.key===' '){e.preventDefault();setPlay(!playing)}
+  });
+
+  // Image slots
+  function fill1(slot,file){
+    if(!file||!/^image\//.test(file.type))return;
+    var url=URL.createObjectURL(file),img=slot.querySelector('img');
+    if(!img){img=document.createElement('img');slot.appendChild(img)}
+    img.alt=slot.dataset.name;img.src=url;slot.classList.add('filled');
+    if(!slot.querySelector('.clr')){
+      var c=document.createElement('button');c.type='button';c.className='clr';c.textContent='إزالة';
+      c.onclick=function(ev){ev.preventDefault();ev.stopPropagation();img.remove();c.remove();slot.classList.remove('filled');slot.querySelector('input').value=''};
+      slot.appendChild(c);
+    }
+  }
+  [].forEach.call(document.querySelectorAll('.slot'),function(slot){
+    var inp=slot.querySelector('input');
+    inp.addEventListener('change',function(){fill1(slot,inp.files[0])});
+    inp.addEventListener('click',function(e){e.stopPropagation()});
+    ['dragenter','dragover'].forEach(function(n){slot.addEventListener(n,function(e){e.preventDefault();slot.classList.add('drag')})});
+    ['dragleave','drop'].forEach(function(n){slot.addEventListener(n,function(e){e.preventDefault();slot.classList.remove('drag')})});
+    slot.addEventListener('drop',function(e){fill1(slot,e.dataTransfer.files[0])});
+  });
+
+  show(0);paint();
+  if(reduce)document.getElementById('stage').classList.add('paused-rest');
+})();
+</script>
+</body>
+</html>
